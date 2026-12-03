@@ -42,6 +42,7 @@ legge italiana (L. 633/1941; art. 2598 c.c.) e internazionale (Direttiva
     --brand-voco: #27AE60;
     --brand-bego: #C0392B;
     --brand-detax: #7B1FA2;
+    --brand-rodin: #3F3A8C;
     --radius: 10px;
     --shadow: 0 2px 12px rgba(26,78,143,0.08);
     --shadow-hover: 0 6px 24px rgba(26,78,143,0.15);
@@ -191,6 +192,7 @@ legge italiana (L. 633/1941; art. 2598 c.c.) e internazionale (Direttiva
   .chip.b-voco.active     { background: var(--brand-voco); border-color: var(--brand-voco); }
   .chip.b-bego.active     { background: var(--brand-bego); border-color: var(--brand-bego); }
   .chip.b-detax.active    { background: var(--brand-detax); border-color: var(--brand-detax); }
+  .chip.b-rodin.active    { background: var(--brand-rodin); border-color: var(--brand-rodin); }
 
   /* Reset */
   .reset-btn {
@@ -515,8 +517,14 @@ const RESINS = [
   { brand:"BEGO",brandKey:"bego",name:"VarseoSmile Crown plus",tagline:"Corone e Ponti Definitivi",desc:"Resina per corone e ponti definitivi. Certificata classe IIa.",apps:["Corone e ponti definitivi"],printers:[{label:"Asiga Max 2",type:"asiga"},{label:"Asiga Ultra",type:"asiga"},{label:"Form 4B",type:"formlabs"}],mdr:"Classe IIa",color:"#C0392B"},
   { brand:"BEGO",brandKey:"bego",name:"VarseoSmile TriniQ",tagline:"Ponti fino a 3 Elementi (Definitivi)",desc:"Resina per corone, intarsi, faccette e ponti definitivi fino a 3 elementi. Certificata classe IIa.",apps:["Corone e ponti definitivi"],printers:[{label:"Asiga Max 2",type:"asiga"},{label:"Asiga Ultra",type:"asiga"},{label:"Form 4B",type:"formlabs"}],mdr:"Classe IIa",color:"#C0392B"},
 ,
-  {brand:"Formlabs",brandKey:"formlabs",name:"Denture Base Resin V2",tagline:"Basi per Protesi Complete",desc:"Resina biocompatibile ad alta resistenza agli urti per protesi complete dall'aspetto naturale (standard ISO). Tre tonalità rosa semitrasparenti (Original, Light, Dark Pink) che si fondono con i tessuti gengivali. Compatibile con Premium Teeth Resin Formlabs, denti fresati, cardati e materiali di incollaggio. Supporta ribasatura rigida e morbida.",apps:["Basi per protesi","Protesi rimovibili"],printers:[{label:"Form 4B",type:"formlabs"},{label:"Form 4BL",type:"formlabs"}],mdr:"Classe IIa",color:"#1A1A1A"}
+  {brand:"Formlabs",brandKey:"formlabs",name:"Denture Base Resin V2",tagline:"Basi per Protesi Complete",desc:"Resina biocompatibile ad alta resistenza agli urti per protesi complete dall'aspetto naturale (standard ISO). Tre tonalità rosa semitrasparenti (Original, Light, Dark Pink) che si fondono con i tessuti gengivali. Compatibile con Premium Teeth Resin Formlabs, denti fresati, cardati e materiali di incollaggio. Supporta ribasatura rigida e morbida.",apps:["Basi per protesi","Protesi rimovibili"],printers:[{label:"Form 4B",type:"formlabs"},{label:"Form 4BL",type:"formlabs"}],mdr:"Classe IIa",color:"#1A1A1A"},
+  // RODIN (Pac-Dent) — visibili solo per i client elencati in 'clients'
+  { brand:"RODIN",brandKey:"rodin",name:"Rodin RapidCeram",tagline:"Restauri in Giornata (Stampa Rapida)",desc:"Nanoibrido ceramico (oltre 51% di carica) con tempi di stampa fino a 2 volte più rapidi rispetto ad altre resine caricate in ceramica. Per corone e ponti definitivi e denti per protesi rimovibili; ideale nel flusso in giornata con Glaze N2-Free.",apps:["Corone e ponti definitivi","Denti per protesi rimovibili"],printers:[{label:"Asiga Max 2",type:"asiga"},{label:"Asiga Ultra",type:"asiga"},{label:"Form 4B",type:"formlabs"}],clients:["master-tecnik","dentacom","taberna","blu-dental"],mdr:"Classe IIa",color:"#3F3A8C"},
+  { brand:"RODIN",brandKey:"rodin",name:"Rodin TruModel",tagline:"Modelli di Precisione",desc:"Resina per modelli dentali con alta precisione e stabilità dimensionale nel tempo. Riproduce con precisione l'anatomia del paziente per diagnosi e apparecchi su misura. Flaconi da 1 kg e 4 kg.",apps:["Modelli di lavoro","Modelli di studio","Modelli diagnostici","Try-in / Prove estetiche"],printers:[{label:"Asiga Max 2",type:"asiga"},{label:"Asiga Ultra",type:"asiga"},{label:"Form 4B",type:"formlabs"}],clients:["master-tecnik","dentacom","taberna","blu-dental"],mdr:"Classe Ia",color:"#3F3A8C"}
 ];
+
+// Resine riservate a specifici client (?client=...)
+(function(){const k=new URLSearchParams(window.location.search).get('client');for(let i=RESINS.length-1;i>=0;i--){const c=RESINS[i]&&RESINS[i].clients;if(c&&!c.includes(k))RESINS.splice(i,1);}})();
 
 let activeApps=new Set(),activePrinters=new Set(),activeBrands=new Set(),activeMdr=new Set(),searchTerm="",sortKey="brand";
 
@@ -549,7 +557,7 @@ function buildPrinterChips(){
 }
 
 function buildBrandChips(){
-  const brands=[{name:"ASIGA",key:"b-asiga"},{name:"FORMLABS",key:"b-formlabs"},{name:"VOCO",key:"b-voco"},{name:"BEGO",key:"b-bego"},{name:"DETAX",key:"b-detax"}];
+  const brands=[{name:"ASIGA",key:"b-asiga"},{name:"FORMLABS",key:"b-formlabs"},{name:"VOCO",key:"b-voco"},{name:"BEGO",key:"b-bego"},{name:"DETAX",key:"b-detax"}].concat(RESINS.some(r=>r.brandKey==="rodin")?[{name:"RODIN",key:"b-rodin"}]:[]);
   const el=document.getElementById("brand-filter");el.innerHTML="";
   brands.forEach(b=>{
     const chip=document.createElement("div");chip.className=`chip ${b.key}`;chip.textContent=b.name;
@@ -578,7 +586,7 @@ function sortResins(list){
   });
 }
 
-const RESIN_IMAGES={"DentaMODEL":"img/web/dentamodel.jpg","DentaSTUDY":"img/web/dentastudy.jpg","DentaFORM Beige":"img/web/dentaform-beige.jpg","DentaFORM Grey":"img/web/dentaform-grey.jpg","DentaGUIDE":"img/web/dentaguide.jpg","DentaTOOTH":"img/web/dentatooth.jpg","DentaBASE":"img/web/dentabase.jpg","DentaGUM":"img/web/dentagum.jpg","DentaTRAY":"img/web/dentatray.jpg","DentaTRAY Orange":"img/web/dentatray-orange.jpg","DentaTRY":"img/web/dentatry.jpg","DentaCAST":"img/web/dentacast.jpg","DentaIBT":"img/web/dentaibt.jpg","Precision Model Resin":"img/web/precision-model.jpg","Fast Model Resin":"img/web/fast-model.jpg","Flexible 80A Resin":"img/web/flexible-80a.jpg","Castable Wax Resin":"img/web/castable-wax.jpg","Surgical Guide Resin":"img/web/surgical-guide.jpg","IBT Flex Resin":"img/web/ibt-flex.jpg","Dental LT Clear v2":"img/web/lt-clear-v2.jpg","Dental LT Comfort":"img/web/lt-comfort.jpg","Premium Teeth HT":"img/web/premium-teeth.jpg","Freeprint Crown":"img/web/freeprint-crown.jpg","dx direct aligner":"img/web/dx-aligner.jpg","dx denture flex":"img/web/dx-denture.jpg","dx denture impact":"img/web/Dx denture impact.png","V-Print SG":"img/web/voco-sg.jpg","V-Print splint 2.0":"img/web/vprint-splint.jpg","V-Print splint comfort":"img/web/vprint-splint-comfort.jpg","V-Print c&b temp":"img/web/vprint-cb-temp.jpg","V-Print Try-In":"img/web/vprint-tryin.jpg","V-Print dentbase":"img/web/vprint-dentbase.jpg","VarseoSmile Temp":"img/web/varseo-temp.jpg","VarseoSmile Crown plus":"img/web/varseo-crown-plus.jpg","VarseoSmile TriniQ":"img/web/varseo-triniq.jpg","Denture Base Resin V2":"img/web/Denture Base Resin V2.png"};
+const RESIN_IMAGES={"DentaMODEL":"img/web/dentamodel.jpg","DentaSTUDY":"img/web/dentastudy.jpg","DentaFORM Beige":"img/web/dentaform-beige.jpg","DentaFORM Grey":"img/web/dentaform-grey.jpg","DentaGUIDE":"img/web/dentaguide.jpg","DentaTOOTH":"img/web/dentatooth.jpg","DentaBASE":"img/web/dentabase.jpg","DentaGUM":"img/web/dentagum.jpg","DentaTRAY":"img/web/dentatray.jpg","DentaTRAY Orange":"img/web/dentatray-orange.jpg","DentaTRY":"img/web/dentatry.jpg","DentaCAST":"img/web/dentacast.jpg","DentaIBT":"img/web/dentaibt.jpg","Precision Model Resin":"img/web/precision-model.jpg","Fast Model Resin":"img/web/fast-model.jpg","Flexible 80A Resin":"img/web/flexible-80a.jpg","Castable Wax Resin":"img/web/castable-wax.jpg","Surgical Guide Resin":"img/web/surgical-guide.jpg","IBT Flex Resin":"img/web/ibt-flex.jpg","Dental LT Clear v2":"img/web/lt-clear-v2.jpg","Dental LT Comfort":"img/web/lt-comfort.jpg","Premium Teeth HT":"img/web/premium-teeth.jpg","Freeprint Crown":"img/web/freeprint-crown.jpg","dx direct aligner":"img/web/dx-aligner.jpg","dx denture flex":"img/web/dx-denture.jpg","dx denture impact":"img/web/Dx denture impact.png","V-Print SG":"img/web/voco-sg.jpg","V-Print splint 2.0":"img/web/vprint-splint.jpg","V-Print splint comfort":"img/web/vprint-splint-comfort.jpg","V-Print c&b temp":"img/web/vprint-cb-temp.jpg","V-Print Try-In":"img/web/vprint-tryin.jpg","V-Print dentbase":"img/web/vprint-dentbase.jpg","VarseoSmile Temp":"img/web/varseo-temp.jpg","VarseoSmile Crown plus":"img/web/varseo-crown-plus.jpg","VarseoSmile TriniQ":"img/web/varseo-triniq.jpg","Denture Base Resin V2":"img/web/Denture Base Resin V2.png","Rodin RapidCeram":"img/web/rodin-rapidceram.jpg","Rodin TruModel":"img/web/rodin-trumodel.jpg"};
 const APP_IMAGES={
   "Guide chirurgiche":"https://dental-media.formlabs.com/filer_public_thumbnails/filer_public/c1/e6/c1e6becc-018a-4222-bdee-e1bd5840a837/08172021_dental_mix_050.jpg__640x0_q85_subsampling-2.jpg",
   "Bite rigidi":"https://dental-media.formlabs.com/filer_public_thumbnails/filer_public/b6/d6/b6d6e31f-a249-41aa-a39b-be9f2d965acf/08172021_dental_mix_078.jpg__640x0_q85_subsampling-2.jpg",
